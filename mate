@@ -1,0 +1,76 @@
+-- AntiStaffSignal.lua
+local Players = game:GetService("Players")
+local SoundService = game:GetService("SoundService")
+local player = Players.LocalPlayer
+
+-- Monitored UserIds
+local MonitoredUserIds = {
+    2837719,   -- asimo3089
+    2025110,   -- badcc
+    606723718, -- Epic_Tank
+}
+
+-- Achievement-style sound
+local sound = Instance.new("Sound")
+sound.SoundId = "rbxassetid://12222225" -- replace with your Achievement sound ID if needed
+sound.Volume = 1
+sound.Parent = SoundService
+
+-- Function to show the small signal GUI
+local function showSignal(message)
+    local screenGui = Instance.new("ScreenGui")
+    screenGui.Name = "AntiStaffSignal"
+    screenGui.ResetOnSpawn = false
+    screenGui.Parent = player:WaitForChild("PlayerGui")
+
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(0, 300, 0, 50)
+    frame.Position = UDim2.new(0.5, -150, 0.1, 0)
+    frame.BackgroundColor3 = Color3.fromRGB(50,50,50)
+    frame.BackgroundTransparency = 0.3
+    frame.BorderSizePixel = 0
+    frame.Parent = screenGui
+
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1,0,1,0)
+    label.BackgroundTransparency = 1
+    label.Text = message
+    label.TextColor3 = Color3.fromRGB(255,255,255)
+    label.TextScaled = true
+    label.Font = Enum.Font.SourceSansBold
+    label.Parent = frame
+
+    -- Play the sound
+    sound:Play()
+
+    -- Fade out animation after 3 seconds
+    frame:TweenPosition(UDim2.new(0.5, -150, 0.2, 0), "Out", "Quad", 0.5, true)
+    task.delay(3, function()
+        frame:TweenPosition(UDim2.new(0.5, -150, -0.2, 0), "In", "Quad", 0.5, true)
+        task.delay(0.5, function()
+            screenGui:Destroy()
+        end)
+    end)
+end
+
+-- Check players already in the server
+for _, p in ipairs(Players:GetPlayers()) do
+    if p ~= player then
+        for _, id in ipairs(MonitoredUserIds) do
+            if p.UserId == id then
+                showSignal("⚠️ "..p.Name.." joined the game!")
+            end
+        end
+    end
+end
+
+-- Listen for new players joining
+Players.PlayerAdded:Connect(function(p)
+    if p ~= player then
+        for _, id in ipairs(MonitoredUserIds) do
+            if p.UserId == id then
+                showSignal("⚠️ "..p.Name.." joined the game!")
+            end
+        end
+    end
+end)
